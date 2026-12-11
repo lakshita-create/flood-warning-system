@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, render_template
 
 app = Flask(__name__)
 
@@ -6,39 +6,60 @@ app = Flask(__name__)
 def home():
 
     rivers = [
-        {"name": "River A", "level": 25},
-        {"name": "River B", "level": 55},
-        {"name": "River C", "level": 85}
+        {
+            "name": "River A",
+            "level": 20,
+            "rainfall": 5
+        },
+        {
+            "name": "River B",
+            "level": 40,
+            "rainfall": 12
+        },
+        {
+            "name": "River C",
+            "level": 60,
+            "rainfall": 20
+        },
+        {
+            "name": "River D",
+            "level": 80,
+            "rainfall": 32
+        },
+        {
+            "name": "River E",
+            "level": 95,
+            "rainfall": 45
+        }
     ]
-
-    html = "<h1>Flood Early Warning System</h1><hr>"
 
     for river in rivers:
 
-        if river["level"] < 30:
-            status = "Normal"
-            color = "green"
+        level = river["level"]
 
-        elif river["level"] < 60:
-            status = "Watch"
-            color = "orange"
+        river["rise_rate"] = 10
+
+        if level < 30:
+            river["status"] = "Normal"
+            river["color"] = "green"
+            river["message"] = "Water level is safe."
+
+        elif level < 50:
+            river["status"] = "Watch"
+            river["color"] = "blue"
+            river["message"] = "River level increasing."
+
+        elif level < 75:
+            river["status"] = "Warning"
+            river["color"] = "orange"
+            river["message"] = "High water level detected."
 
         else:
-            status = "Danger"
-            color = "red"
+            river["status"] = "Danger"
+            river["color"] = "red"
+            river["message"] = "Flood risk is high."
 
-        html += f"""
-        <div style='border:1px solid black;
-                    padding:15px;
-                    margin:10px;'>
-            <h2>{river["name"]}</h2>
-            <p>Water Level: {river["level"]} cm</p>
-            <p style='color:{color};'><b>{status}</b></p>
-        </div>
-        """
-
-    return html
-
+    return render_template("index.html", rivers=rivers)
 
 if __name__ == "__main__":
     app.run(debug=True)
